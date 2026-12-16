@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Revista de Bodas · Hacienda San Cayetano</title>
+<meta name="description" content="Hojea la revista de bodas y eventos realizados en Hacienda San Cayetano, Mineral del Chico, Hidalgo.">
+<link rel="icon" href="logo_k.png">
+<meta property="og:title" content="Revista de Bodas · Hacienda San Cayetano">
+<meta property="og:description" content="Hojea las bodas y eventos realizados en Hacienda San Cayetano, Mineral del Chico, Hidalgo.">
+<meta property="og:image" content="I.jpg">
+<meta name="theme-color" content="#141312">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alice&family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#141312; --paper:#fbf9f5; --cream:#f1ece3; --beige:#d9cfbf; --gold:#b39a72;
+  --pw:400px; --ph:556px; --u:4px;
+  --serif:'Playfair Display', Georgia, 'Times New Roman', serif;
+  --body:'Alice', Georgia, serif;
+  --sans:'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  background:#141312;
+  background:radial-gradient(ellipse 80% 70% at 50% 45%, #34302b 0%, #1b1917 55%, #0d0c0b 100%);
+  color:#fff;font-family:var(--body);
+  -webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;
+  display:flex;flex-direction:column;
+}
+img{display:block;-webkit-user-drag:none;user-drag:none}
+a{color:inherit}
+
+/* ---------- Header ---------- */
+.top{
+  height:60px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+  padding:0 clamp(14px,3vw,36px);border-bottom:1px solid rgba(255,255,255,.08);
+}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand img{height:34px;width:auto}
+.brand b{display:block;font:500 15px/1.1 var(--serif);letter-spacing:.14em;text-transform:uppercase}
+.brand i{display:block;font:italic 12px/1.4 var(--serif);color:rgba(255,255,255,.6);letter-spacing:.04em}
+.top nav{display:flex;gap:8px}
+.chip{
+  font:500 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;
+  border:1px solid rgba(255,255,255,.22);border-radius:40px;padding:10px 16px;color:#fff;
+  transition:background .25s,border-color .25s;display:inline-flex;align-items:center;gap:8px
+}
+.chip:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.45)}
+.chip svg{width:14px;height:14px}
+
+/* ---------- Stage ---------- */
+.main{flex:1 1 auto;position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
+.viewport{position:relative;width:calc(var(--pw)*2);height:var(--ph)}
+body.single .viewport{width:var(--pw);overflow:hidden;border-radius:2px}
+.book{
+  position:absolute;top:0;left:0;width:calc(var(--pw)*2);height:var(--ph);
+  transition:transform .9s cubic-bezier(.645,.045,.355,1), opacity .3s ease;
+  cursor:grab;touch-action:pan-y;
+}
+.book.dragging{cursor:grabbing}
+.book::before{ /* floor shadow */
+  content:"";position:absolute;left:calc(var(--pw) * var(--shL, 0));right:calc(var(--pw) * var(--shR, 0));
+  bottom:-18px;height:30px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(16px);
+  transition:left .9s, right .9s;
+}
+.leaf{position:absolute;inset:0;pointer-events:none}
+.face{
+  position:absolute;top:0;left:0;width:var(--pw);height:var(--ph);overflow:hidden;
+  background:var(--paper);color:var(--ink);transform-origin:0 0;pointer-events:auto;
+  will-change:transform,clip-path;
+}
+.face.flap{z-index:2}
+body:not(.single) .leaf.turning{filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*2.6) rgba(0,0,0,.38))}
+.fx{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:500;display:none}
+.fx i{position:absolute;left:0;top:0;transform-origin:0 0;display:block}
+.vtap{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.25);cursor:pointer}
+.vtap span{width:calc(var(--u)*18);height:calc(var(--u)*18);border-radius:50%;border:1px solid rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);backdrop-filter:blur(4px)}
+.vtap svg{width:40%;height:40%;margin-left:8%}
+.vpage.paused .vtap{display:flex}
+/* spine / gutter shading */
+.face.front::after,.face.back::after{content:"";position:absolute;top:0;bottom:0;width:12%;pointer-events:none;z-index:20}
+.face.front::after{left:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.06) 35%,transparent)}
+.face.back::after{right:0;background:linear-gradient(270deg,rgba(0,0,0,.28),rgba(0,0,0,.06) 35%,transparent)}
+.leaf.cover-leaf .face.front::after,.leaf.last-leaf .face.back::after{width:3%}
+/* page edge stack illusion */
+.face.front{box-shadow:inset -1px 0 0 rgba(0,0,0,.08)}
+
+/* ---------- Page content primitives (all sizes in --u: 100u = page width) ---------- */
+.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.spreadL{position:absolute;top:0;left:0;height:100%;width:200%;object-fit:cover;max-width:none}
+.spreadR{position:absolute;top:0;left:-100%;height:100%;width:200%;object-fit:cover;max-width:none}
+.dark{background:#121110;color:#fff}
+.cream{background:var(--cream)}
+.folio{
+  position:absolute;bottom:calc(var(--u)*4);z-index:5;
+  font:500 calc(var(--u)*1.9)/1 var(--sans);letter-spacing:.25em;text-transform:uppercase;opacity:.65
+}
+.back .folio{left:calc(var(--u)*7)} .front .folio{right:calc(var(--u)*7)}
+.on-photo .folio{color:#fff;opacity:.85;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.cap{
+  position:absolute;left:0;right:0;bottom:0;z-index:4;color:#fff;
+  padding:calc(var(--u)*22) calc(var(--u)*8) calc(var(--u)*11);
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.18) 30%,rgba(0,0,0,.72));
+}
+.kick{font:500 calc(var(--u)*2.1)/1.3 var(--sans);letter-spacing:.38em;text-transform:uppercase;opacity:.9}
+.cap .t{font:italic 400 calc(var(--u)*7.2)/1.1 var(--serif);margin-top:calc(var(--u)*2)}
+.cap .s{font:calc(var(--u)*2.9)/1.5 var(--body);margin-top:calc(var(--u)*2);opacity:.88;max-width:85%}
+.toptag{position:absolute;top:calc(var(--u)*7);left:calc(var(--u)*7);z-index:4;color:#fff;
+  font:500 calc(var(--u)*1.9)/1 var(--sans);letter-spacing:.32em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.logo{width:calc(var(--u)*13);height:auto;margin:0 auto}
+.h1{font:400 calc(var(--u)*9)/1.08 var(--serif);text-align:center}
+.h2{font:400 calc(var(--u)*7.4)/1.1 var(--serif)}
+.p{font:calc(var(--u)*3.05)/1.62 var(--body)}
+.rule{width:calc(var(--u)*12);height:1px;background:currentColor;opacity:.45;margin:calc(var(--u)*4) auto}
+.pad{position:absolute;inset:0;padding:calc(var(--u)*10) calc(var(--u)*9)}
+
+/* Cover */
+.cover-panel{
+  position:absolute;left:12%;right:12%;top:9%;bottom:9%;z-index:3;background:rgba(10,10,10,.8);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:calc(var(--u)*7);color:#fff;backdrop-filter:blur(2px);
+}
+.cover-panel .logo{width:calc(var(--u)*17)}
+.cover-panel .name{font:400 calc(var(--u)*3)/1.2 var(--serif);letter-spacing:.12em;text-transform:uppercase;margin-top:calc(var(--u)*4)}
+.cover-panel .sub{font:italic calc(var(--u)*3)/1.3 var(--serif);opacity:.85;margin-top:calc(var(--u)*.8)}
+.cover-panel .title{font:400 calc(var(--u)*10.5)/1.02 var(--serif);margin:calc(var(--u)*9) 0 calc(var(--u)*4)}
+.cover-panel .title em{font-style:italic;display:block}
+.cover-panel .tag{font:calc(var(--u)*2.9)/1.5 var(--body);opacity:.9}
+.cover-panel .ed{position:absolute;bottom:calc(var(--u)*6);left:0;right:0;font:500 calc(var(--u)*1.8)/1 var(--sans);letter-spacing:.32em;text-transform:uppercase;opacity:.6}
+
+/* Quote page */
+.loops{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.quote{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 calc(var(--u)*12)}
+.quote .q{font:400 calc(var(--u)*10.4)/1.12 var(--serif)}
+.quote .logo{width:calc(var(--u)*10);position:absolute;bottom:calc(var(--u)*10);left:0;right:0;opacity:.9}
+
+/* Index */
+.toc{margin-top:calc(var(--u)*6);border-top:1px solid rgba(0,0,0,.15)}
+.toc a{display:flex;align-items:baseline;gap:calc(var(--u)*2.5);text-decoration:none;padding:calc(var(--u)*2) 0;border-bottom:1px solid rgba(0,0,0,.1);cursor:pointer;transition:padding .25s}
+.toc a:hover{padding-left:calc(var(--u)*1.5)}
+.toc .n{font:500 calc(var(--u)*1.9)/1 var(--sans);letter-spacing:.2em;width:calc(var(--u)*6);opacity:.55}
+.toc .l{font:calc(var(--u)*3.4)/1.2 var(--serif);flex:1}
+.toc .pg{font:italic calc(var(--u)*3)/1 var(--serif);opacity:.6}
+
+/* Editorial pages */
+.inset{position:relative;margin:0 auto;background:#fff;padding:calc(var(--u)*1.4);box-shadow:0 calc(var(--u)*1) calc(var(--u)*4) rgba(0,0,0,.14)}
+.inset img{width:100%;height:100%;object-fit:cover}
+.figcap{font:italic calc(var(--u)*2.7)/1.4 var(--serif);text-align:center;opacity:.7;margin-top:calc(var(--u)*3)}
+.center{text-align:center}
+
+/* Video page */
+.vwrap{position:absolute;inset:0;background:#000}
+.vwrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vbtn{
+  position:absolute;z-index:6;top:calc(var(--u)*6);right:calc(var(--u)*6);
+  width:calc(var(--u)*10);height:calc(var(--u)*10);min-width:34px;min-height:34px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.35);color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);transition:background .2s
+}
+.vbtn:hover{background:rgba(0,0,0,.6)}
+.vbtn svg{width:45%;height:45%}
+.vbtn.play{right:auto;left:calc(var(--u)*6)}
+.rec{position:absolute;z-index:6;top:calc(var(--u)*9.5);left:calc(var(--u)*19);color:#fff;font:500 calc(var(--u)*1.9)/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;display:flex;align-items:center;gap:calc(var(--u)*1.5);text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.rec::before{content:"";width:calc(var(--u)*1.4);height:calc(var(--u)*1.4);min-width:6px;min-height:6px;border-radius:50%;background:#e04a3a;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* Gallery */
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.25fr 1fr;gap:calc(var(--u)*2.2);height:calc(var(--u)*86);margin-top:calc(var(--u)*6)}
+.grid div{overflow:hidden;background:#ddd}
+.grid img{width:100%;height:100%;object-fit:cover}
+.grid .wide{grid-column:1 / 3}
+
+/* Contact */
+.contact{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:calc(var(--u)*11)}
+.contact .h2{margin-top:calc(var(--u)*6)}
+.contact ul{list-style:none;margin-top:calc(var(--u)*5);display:flex;flex-direction:column;gap:calc(var(--u)*2.4);align-items:flex-start}
+.contact li a,.contact li span{display:flex;align-items:center;gap:calc(var(--u)*2.4);font:calc(var(--u)*3.2)/1 var(--body);text-decoration:none}
+.contact li svg{width:calc(var(--u)*4);height:calc(var(--u)*4)}
+.arc{position:absolute;left:0;right:0;bottom:0;height:40%;overflow:hidden;border-radius:50% 50% 0 0 / 22% 22% 0 0}
+.arc img{width:100%;height:100%;object-fit:cover}
+
+/* Back cover */
+.back-panel{position:absolute;left:14%;right:14%;top:18%;bottom:18%;z-index:3;background:rgba(10,10,10,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--u)*7);color:#fff}
+.back-panel .logo{width:calc(var(--u)*20)}
+.back-panel .name{font:400 calc(var(--u)*2.8)/1.2 var(--serif);letter-spacing:.14em;text-transform:uppercase;margin-top:calc(var(--u)*6)}
+.back-panel .p{margin-top:calc(var(--u)*8);font-size:calc(var(--u)*3.2)}
+
+/* ---------- Toolbar ---------- */
+.bar{flex:0 0 auto;height:78px;display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.2vw,12px);padding:0 12px}
+.btn{
+  width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,border-color .2s,opacity .2s
+}
+.btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)}
+.btn:disabled{opacity:.25;cursor:default;background:transparent}
+.btn svg{width:18px;height:18px}
+.btn.on{background:rgba(255,255,255,.12)}
+.count{min-width:150px;text-align:center;font:500 11px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.count b{display:block;font:italic 400 17px/1.2 var(--serif);letter-spacing:.02em;text-transform:none;color:#fff;margin-bottom:5px}
+.sep{width:1px;height:24px;background:rgba(255,255,255,.14);margin:0 4px}
+.progress{position:absolute;left:0;bottom:0;height:2px;background:rgba(255,255,255,.75);transition:width .9s cubic-bezier(.645,.045,.355,1)}
+
+/* hint */
+.hint{
+  position:absolute;z-index:50;pointer-events:none;bottom:12px;left:50%;transform:translateX(-50%);
+  font:500 10.5px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.75);
+  display:flex;align-items:center;gap:10px;transition:opacity .6s;white-space:nowrap
+}
+.hint span{display:inline-block;width:26px;height:1px;background:currentColor;animation:swipe 1.8s ease-in-out infinite}
+@keyframes swipe{0%{transform:translateX(10px);opacity:0}40%{opacity:1}100%{transform:translateX(-14px);opacity:0}}
+.hint.hide{opacity:0}
+
+/* ---------- Thumbnails drawer ---------- */
+.drawer{
+  position:fixed;inset:0;z-index:100;background:rgba(12,11,10,.94);backdrop-filter:blur(8px);
+  display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .35s
+}
+.drawer.open{opacity:1;pointer-events:auto}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(16px,4vw,48px)}
+.drawer h3{font:400 24px/1 var(--serif)}
+.drawer h3 i{font-size:15px;opacity:.6;margin-left:10px}
+.thumbs{flex:1;overflow:auto;padding:10px clamp(16px,4vw,48px) 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:22px 16px;align-content:start}
+.th{cursor:pointer;text-align:center;transform:translateY(12px);opacity:0;transition:transform .5s, opacity .5s}
+.drawer.open .th{transform:none;opacity:1}
+.th .im{aspect-ratio:.72;overflow:hidden;background:#222;border:1px solid rgba(255,255,255,.1);transition:transform .25s, border-color .25s;position:relative}
+.th .im img{width:100%;height:100%;object-fit:cover}
+.th .im.txt{display:flex;align-items:center;justify-content:center;font:italic 14px/1.3 var(--serif);padding:10px}
+.th .im.txt.light{background:var(--cream);color:var(--ink)}
+.th:hover .im{transform:translateY(-4px);border-color:rgba(255,255,255,.5)}
+.th.cur .im{border-color:#fff;outline:1px solid #fff}
+.th small{display:block;margin-top:8px;font:500 10px/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;opacity:.7}
+
+/* ---------- Loader ---------- */
+.loader{position:fixed;inset:0;z-index:200;background:#0d0c0b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .8s}
+.loader img{width:70px;animation:breathe 2s ease-in-out infinite}
+.loader p{font:italic 14px/1 var(--serif);opacity:.6}
+.loader.done{opacity:0;pointer-events:none}
+@keyframes breathe{50%{opacity:.4;transform:scale(.96)}}
+
+@media (max-width:760px){
+  .top{height:54px}
+  .brand img{height:28px}
+  .brand b{font-size:12px}
+  .brand i{font-size:10.5px}
+  .top nav .chip span{display:none}
+  .chip{padding:9px 11px}
+  .bar{height:70px}
+  .btn{width:38px;height:38px}
+  .count{min-width:92px}
+  .count b{font-size:15px}
+  .hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader"><img src="logo_w.png" alt=""><p>Abriendo la revista…</p></div>
+
+<header class="top">
+  <a class="brand" href="#" data-goto="1" data-noflip>
+    <img src="logo_w.png" alt="Hacienda San Cayetano">
+    <span><b>Hacienda San Cayetano</b><i>Revista de bodas · Jardines de eventos</i></span>
+  </a>
+  <nav>
+    <a class="chip" href="tel:+527713320301" data-noflip><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>(771) 332-03-01</span></a>
+    <a class="chip" href="https://www.instagram.com/haciendasancayetano_/" target="_blank" rel="noopener" data-noflip><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg><span>Instagram</span></a>
+  </nav>
+</header>
+
+<main class="main" id="main">
+  <div class="viewport" id="viewport">
+    <div class="book" id="book">
+<div class="leaf cover-leaf">
+<section class="face front dark" data-p="1" data-t="Portada"><img class="full" src="I.jpg" alt="Árbol iluminado de noche en Hacienda San Cayetano">
+  <div class="cover-panel"><img class="logo" src="logo_w.png" alt=""><div class="name">Hacienda San Cayetano</div><div class="sub">Jardines de eventos</div>
+  <div class="title">Revista<em>de bodas</em></div><div class="tag">Momentos que hemos vivido<br>en la Hacienda</div><div class="ed">Edición 2026 · Mineral del Chico, Hgo.</div></div></section>
+<section class="face back dark" data-p="2" data-t="Bienvenida"><svg class="loops" viewBox="0 0 100 139" preserveAspectRatio="none" fill="none" stroke="#fff" stroke-width=".25">
+  <ellipse cx="78" cy="14" rx="30" ry="16" transform="rotate(-24 78 14)"/><ellipse cx="82" cy="16" rx="26" ry="13" transform="rotate(-18 82 16)"/><ellipse cx="18" cy="126" rx="28" ry="14" transform="rotate(-20 18 126)"/></svg>
+  <div class="quote"><div class="q">¡Tu boda soñada, cada día más cerca!</div><img class="logo" src="logo_w.png" alt=""></div><div class="folio" style="color:#fff">02</div></section>
+</div>
+<div class="leaf">
+<section class="face front " data-p="3" data-t="Nosotros"><div class="pad"><img class="logo" src="logo_k.png" alt="" style="width:calc(var(--u)*11)">
+  <div class="h1" style="margin-top:calc(var(--u)*4)">Nosotros</div>
+  <p class="p center" style="margin-top:calc(var(--u)*4)">Ubicada en el corazón de Mineral del Chico, Hidalgo, Hacienda San Cayetano es un tesoro arquitectónico que data del siglo XVIII. Sus muros coloniales, arcadas rústicas y majestuosos jardines conservan una mística y una elegancia que no se pueden replicar.</p>
+  <nav class="toc" data-noflip><a data-goto="4"><span class="n">I</span><span class="l">Jardines bajo el bosque</span><span class="pg">4</span></a><a data-goto="8"><span class="n">II</span><span class="l">La ceremonia</span><span class="pg">8</span></a><a data-goto="17"><span class="n">III</span><span class="l">Los detalles</span><span class="pg">17</span></a><a data-goto="22"><span class="n">IV</span><span class="l">En movimiento</span><span class="pg">22</span></a><a data-goto="28"><span class="n">V</span><span class="l">Noches mágicas</span><span class="pg">28</span></a><a data-goto="31"><span class="n">—</span><span class="l">Contacto</span><span class="pg">31</span></a></nav></div><div class="folio">03</div></section>
+<section class="face back on-photo" data-p="4" data-t="Jardines"><img class="spreadL" src="B.jpg" alt=""><div class="toptag">Capítulo I</div><div class="folio">04</div></section>
+</div>
+<div class="leaf">
+<section class="face front on-photo" data-p="5" data-t="Jardines"><img class="spreadR" src="B.jpg" alt=""><div class="cap"><div class="kick">Capítulo I</div><div class="t">Jardines bajo el bosque</div><div class="s">Banquetes al aire libre, entre árboles centenarios y muros de piedra.</div></div><div class="folio">05</div></section>
+<section class="face back on-photo" data-p="6" data-t="Jardines"><img class="full" src="L.jpg" alt="" style="object-position:50% 60%"><div class="cap"><div class="kick">Capítulo I</div><div class="t">Entre muros y bosque</div><div class="s">El jardín principal, rodeado de los muros de la Hacienda.</div></div><div class="folio">06</div></section>
+</div>
+<div class="leaf">
+<section class="face front dark on-photo vpage" data-p="7" data-t="Jardines"><div class="vwrap"><video class="mv" src="v5.mp4" poster="vp5.jpg" muted loop playsinline webkit-playsinline preload="metadata"></video></div><div class="rec">En video</div><button class="vbtn play" data-noflip aria-label="Pausar o reproducir"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><button class="vbtn mute" data-noflip aria-label="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button><div class="cap"><div class="kick">Capítulo I</div><div class="t">Todo listo</div><div class="s">Mesas montadas, esperando a los invitados.</div></div><div class="folio">07</div></section>
+<section class="face back on-photo" data-p="8" data-t="La capilla"><img class="full" src="K.jpg" alt="" style="object-position:50% 40%"><div class="cap"><div class="kick">Capítulo II</div><div class="t">La capilla</div><div class="s">Piedra, luz y silencio para el «sí, acepto».</div></div><div class="folio">08</div></section>
+</div>
+<div class="leaf">
+<section class="face front cream" data-p="9" data-t="La capilla"><div class="pad" style="padding-top:calc(var(--u)*11)">
+  <div class="kick" style="color:var(--ink);opacity:.55;text-align:center">Capítulo II</div>
+  <div class="h1" style="margin-top:calc(var(--u)*3)">La <em>capilla</em></div><div class="rule"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*3);height:calc(var(--u)*86)">
+   <div class="inset" style="width:100%;height:100%;margin:0"><img src="T.jpg" alt="Interior de la capilla" style="object-position:50% 40%"></div>
+   <div class="inset" style="width:100%;height:calc(var(--u)*78);margin:calc(var(--u)*8) 0 0"><img src="V.jpg" alt="Interior de la capilla" style="object-position:50% 40%"></div>
+  </div>
+  <div class="figcap">Una ceremonia íntima entre muros de piedra</div></div><div class="folio">09</div></section>
+<section class="face back on-photo" data-p="10" data-t="La ceremonia"><img class="spreadL" src="P.jpg" alt=""><div class="toptag">Capítulo II</div><div class="folio">10</div></section>
+</div>
+<div class="leaf">
+<section class="face front on-photo" data-p="11" data-t="La ceremonia"><img class="spreadR" src="P.jpg" alt=""><div class="cap"><div class="kick">Capítulo II</div><div class="t">Bajo los arcos</div><div class="s">Ceremonia y banquete frente a los muros de la Hacienda.</div></div><div class="folio">11</div></section>
+<section class="face back on-photo" data-p="12" data-t="La ceremonia"><img class="full" src="Q.jpg" alt="" style="object-position:50% 60%"><div class="cap"><div class="kick">Capítulo II</div><div class="t">Altar bajo el gran árbol</div></div><div class="folio">12</div></section>
+</div>
+<div class="leaf">
+<section class="face front on-photo" data-p="13" data-t="La ceremonia"><img class="full" src="S.jpg" alt="" style="object-position:50% 45%"><div class="cap"><div class="kick">Capítulo II</div><div class="t">Ceremonia al aire libre</div><div class="s">Bajo el sol de Mineral del Chico.</div></div><div class="folio">13</div></section>
+<section class="face back cream" data-p="14" data-t="La ceremonia"><div class="pad" style="padding-top:calc(var(--u)*11)">
+  <div class="kick" style="color:var(--ink);opacity:.55;text-align:center">Capítulo II</div>
+  <div class="h1" style="margin-top:calc(var(--u)*3)">La <em>bienvenida</em></div><div class="rule"></div>
+  <div class="inset" style="width:calc(var(--u)*54);height:calc(var(--u)*80)"><img src="F.jpg" alt="Espejo de bienvenida en el jardín"></div>
+  <div class="figcap">Bienvenida a los invitados</div></div><div class="folio">14</div></section>
+</div>
+<div class="leaf">
+<section class="face front on-photo" data-p="15" data-t="La ceremonia"><img class="full" src="E.jpg" alt="" style="object-position:50% 50%"><div class="cap"><div class="kick">Capítulo II</div><div class="t">Ceremonia en el jardín</div></div><div class="folio">15</div></section>
+<section class="face back dark on-photo vpage" data-p="16" data-t="La ceremonia"><div class="vwrap"><video class="mv" src="v2.mp4" poster="vp2.jpg" muted loop playsinline webkit-playsinline preload="metadata"></video></div><div class="rec">En video</div><button class="vbtn play" data-noflip aria-label="Pausar o reproducir"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><button class="vbtn mute" data-noflip aria-label="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button><div class="cap"><div class="kick">Capítulo II</div><div class="t">El gran momento</div><div class="s">Una entrada que nadie olvida.</div></div><div class="folio">16</div></section>
+</div>
+<div class="leaf">
+<section class="face front on-photo" data-p="17" data-t="Los detalles"><img class="full" src="H.jpg" alt="" style="object-position:50% 50%"><div class="cap"><div class="kick">Capítulo III</div><div class="t">Los detalles</div></div><div class="folio">17</div></section>
+<section class="face back " data-p="18" data-t="Los detalles"><div class="pad" style="padding-top:calc(var(--u)*12)">
+  <div class="kick" style="opacity:.55;text-align:center">Capítulo III</div>
+  <div class="h1" style="margin-top:calc(var(--u)*3)">Los <em>detalles</em></div><div class="rule"></div>
+  <p class="p center" style="padding:0 calc(var(--u)*3)">Cada mesa, cada flor y cada vela se piensa para que el día se sienta único.</p>
+  <div class="inset" style="width:100%;height:calc(var(--u)*56);margin-top:calc(var(--u)*7)"><img src="C.jpg" alt="Pastel de bodas con flores y frutos" style="object-position:50% 45%"></div>
+  <div class="figcap">El pastel, en el jardín</div></div><div class="folio">18</div></section>
+</div>
+<div class="leaf">
+<section class="face front on-photo" data-p="19" data-t="Los detalles"><img class="full" src="M.jpg" alt="" style="object-position:50% 60%"><div class="cap"><div class="kick">Capítulo III</div><div class="t">Llegada con estilo</div><div class="s">Un auto clásico para la entrada de los novios.</div></div><div class="folio">19</div></section>
+<section class="face back on-photo" data-p="20" data-t="Los detalles"><img class="full" src="N.jpg" alt="" style="object-position:50% 50%"><div class="cap"><div class="kick">Capítulo III</div><div class="t">Mesas bajo los arcos</div></div><div class="folio">20</div></section>
+</div>
+<div class="leaf">
+<section class="face front on-photo" data-p="21" data-t="Los detalles"><img class="full" src="R.jpg" alt="" style="object-position:50% 55%"><div class="cap"><div class="kick">Capítulo III</div><div class="t">Cada estilo, su mesa</div><div class="s">Montajes que se adaptan a la paleta de cada boda.</div></div><div class="folio">21</div></section>
+<section class="face back on-photo" data-p="22" data-t="En movimiento"><img class="full" src="J.jpg" alt="" style="object-position:50% 50%"><div class="cap"><div class="kick">Capítulo IV</div><div class="t">En movimiento</div><div class="s">Bajo los arcos coloniales, al caer la tarde.</div></div><div class="folio">22</div></section>
+</div>
+<div class="leaf">
+<section class="face front dark on-photo vpage" data-p="23" data-t="La fiesta"><div class="vwrap"><video class="mv" src="v1.mp4" poster="vp1.jpg" muted loop playsinline webkit-playsinline preload="metadata"></video></div><div class="rec">En video</div><button class="vbtn play" data-noflip aria-label="Pausar o reproducir"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><button class="vbtn mute" data-noflip aria-label="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button><div class="cap"><div class="kick">Capítulo IV</div><div class="t">La fiesta</div><div class="s">Pista, luces y música entre muros del siglo XVIII.</div></div><div class="folio">23</div></section>
+<section class="face back on-photo" data-p="24" data-t="Música en vivo"><img class="spreadL" src="O.jpg" alt=""><div class="toptag">Capítulo IV</div><div class="folio">24</div></section>
+</div>
+<div class="leaf">
+<section class="face front on-photo" data-p="25" data-t="Música en vivo"><img class="spreadR" src="O.jpg" alt=""><div class="cap"><div class="kick">Capítulo IV</div><div class="t">Música en vivo</div><div class="s">Mariachi en el escenario, bajo la carpa.</div></div><div class="folio">25</div></section>
+<section class="face back dark on-photo vpage" data-p="26" data-t="La fiesta"><div class="vwrap"><video class="mv" src="v4.mp4" poster="vp4.jpg" muted loop playsinline webkit-playsinline preload="metadata"></video></div><div class="rec">En video</div><button class="vbtn play" data-noflip aria-label="Pausar o reproducir"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><button class="vbtn mute" data-noflip aria-label="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button><div class="cap"><div class="kick">Capítulo IV</div><div class="t">Hasta el amanecer</div></div><div class="folio">26</div></section>
+</div>
+<div class="leaf">
+<section class="face front dark on-photo vpage" data-p="27" data-t="La fiesta"><div class="vwrap"><video class="mv" src="v3.mp4" poster="vp3.jpg" muted loop playsinline webkit-playsinline preload="metadata"></video></div><div class="rec">En video</div><button class="vbtn play" data-noflip aria-label="Pausar o reproducir"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><button class="vbtn mute" data-noflip aria-label="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button><div class="cap"><div class="kick">Capítulo IV</div><div class="t">Bajo la carpa</div><div class="s">Montajes elegantes para cualquier clima.</div></div><div class="folio">27</div></section>
+<section class="face back on-photo" data-p="28" data-t="Noches mágicas"><img class="full" src="G.jpg" alt="" style="object-position:50% 50%"><div class="cap"><div class="kick">Capítulo V</div><div class="t">Noches mágicas</div><div class="s">Sus iniciales, encendidas en el jardín.</div></div><div class="folio">28</div></section>
+</div>
+<div class="leaf">
+<section class="face front on-photo" data-p="29" data-t="Noches mágicas"><img class="full" src="D.jpg" alt="" style="object-position:50% 50%"><div class="cap"><div class="kick">Capítulo V</div><div class="t">Bajo el gran árbol</div></div><div class="folio">29</div></section>
+<section class="face back " data-p="30" data-t="Galería"><div class="pad" style="padding-top:calc(var(--u)*11)"><div class="kick" style="opacity:.55">Galería</div>
+  <div class="h2" style="margin-top:calc(var(--u)*2)">Recuerdos <em>de la Hacienda</em></div>
+  <div class="grid"><div class="wide"><img src="I.jpg" alt="" style="object-position:50% 62%"></div><div><img src="H.jpg" alt=""></div><div><img src="J.jpg" alt=""></div></div></div><div class="folio">30</div></section>
+</div>
+<div class="leaf last-leaf">
+<section class="face front contact-page" data-p="31" data-t="Contacto"><div class="contact"><img class="logo" src="logo_k.png" alt="" style="width:calc(var(--u)*13)">
+  <div class="h2">¡La boda de tus sueños<br>te espera!</div>
+  <ul data-noflip><li><a href="tel:+527713320301"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>(771) 332-03-01</a></li>
+  <li><a href="https://www.instagram.com/haciendasancayetano_/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>haciendasancayetano_</a></li>
+  <li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Mineral del Chico, Hgo.</span></li></ul></div>
+  <div class="arc"><img src="E.jpg" alt="" style="object-position:50% 70%"></div><div class="folio" style="color:#fff">31</div></section>
+<section class="face back dark" data-p="32" data-t="Contraportada"><img class="full" src="D.jpg" alt="" style="filter:brightness(.8)">
+  <div class="back-panel"><img class="logo" src="logo_w.png" alt=""><div class="name">Hacienda San Cayetano</div><div class="p">¡Planificamos la boda<br>de tus sueños contigo!</div></div></section>
+</div>
+<div class="fx" id="fxUnder"><i></i></div>
+<div class="fx" id="fxFlap"><i></i></div>
+</div>
+</div>
+  <div class="hint" id="hint"><span></span>Toca o desliza para hojear</div>
+</main>
+
+<footer class="bar" style="position:relative">
+  <button class="btn hide-sm" id="bFirst" aria-label="Portada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 18l-6-6 6-6M8 6v12"/></svg></button>
+  <button class="btn" id="bPrev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div class="count" id="count"><b>Portada</b>1 / 16</div>
+  <button class="btn" id="bNext" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="btn hide-sm" id="bLast" aria-label="Contraportada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6l6 6-6 6M16 6v12"/></svg></button>
+  <span class="sep hide-sm"></span>
+  <button class="btn" id="bGrid" aria-label="Ver todas las páginas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg></button>
+  <button class="btn on" id="bSound" aria-label="Sonido de página"></button>
+  <button class="btn hide-sm" id="bFull" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <div class="progress" id="progress"></div>
+</footer>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <header>
+    <h3>Todas las páginas<i>Hacienda San Cayetano</i></h3>
+    <button class="btn" id="bClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <div class="thumbs" id="thumbs"></div>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const book=$('book'), vp=$('viewport'), fxU=$('fxUnder'), fxF=$('fxFlap');
+  const barU=fxU.querySelector('i'), barF=fxF.querySelector('i');
+  const leaves=[...book.querySelectorAll('.leaf')];
+  const N=leaves.length, P=N*2, RATIO=0.72, DUR=1100;
+  let W=400, H=556, single=false, cur=0, side='R', st=null, raf=0;
+
+  /* ---------- math ---------- */
+  const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}), add=(a,b)=>({x:a.x+b.x,y:a.y+b.y}), mul=(a,k)=>({x:a.x*k,y:a.y*k});
+  const dot=(a,b)=>a.x*b.x+a.y*b.y, len=a=>Math.hypot(a.x,a.y);
+  const aff=(a,b,c,d,e,f)=>({a,b,c,d,e,f}), T=(x,y)=>aff(1,0,0,1,x,y);
+  const app=(m,p)=>({x:m.a*p.x+m.c*p.y+m.e,y:m.b*p.x+m.d*p.y+m.f});
+  const mulM=(m,n)=>({a:m.a*n.a+m.c*n.b,b:m.b*n.a+m.d*n.b,c:m.a*n.c+m.c*n.d,d:m.b*n.c+m.d*n.d,e:m.a*n.e+m.c*n.f+m.e,f:m.b*n.e+m.d*n.f+m.f});
+  const css=m=>'matrix('+[m.a,m.b,m.c,m.d,m.e,m.f].map(v=>+v.toFixed(5)).join(',')+')';
+  const poly=pts=>pts.length<3?'polygon(0 0,0 0,0 0)':'polygon('+pts.map(p=>p.x.toFixed(2)+'px '+p.y.toFixed(2)+'px').join(',')+')';
+  function clipPoly(pts,f){
+    const out=[];
+    for(let i=0;i<pts.length;i++){
+      const A=pts[i],B=pts[(i+1)%pts.length],fa=f(A),fb=f(B);
+      if(fa>=0) out.push(A);
+      if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);out.push({x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t});}
+    }
+    return out;
+  }
+  const easeInOut=t=>-(Math.cos(Math.PI*t)-1)/2;
+  const easeOut=t=>1-Math.pow(1-t,3);
+
+  /* ---------- rest state ---------- */
+  function rest(i){
+    const l=leaves[i], f=l.children[0], b=l.children[1], flipped=i<cur;
+    f.style.transform=css(T(W,0)); b.style.transform=css(T(0,0));
+    f.style.clipPath=b.style.clipPath='';
+    f.style.visibility=flipped?'hidden':'visible';
+    b.style.visibility=flipped?'visible':'hidden';
+    f.classList.remove('flap'); b.classList.remove('flap'); l.classList.remove('turning');
+    l.style.zIndex=flipped?i+1:N-i+1;
+  }
+  function restAll(){ leaves.forEach((_,i)=>rest(i)); fxU.style.display=fxF.style.display='none'; }
+
+  /* ---------- layout ---------- */
+  function layout(){
+    if(st) finish(true);
+    const vw=innerWidth, vh=innerHeight;
+    const top=document.querySelector('.top').offsetHeight, bar=document.querySelector('.bar').offsetHeight;
+    const availH=vh-top-bar-(vw<760?22:44);
+    single = vw<760 || vw<vh*0.95;
+    let ph = single ? Math.min(availH,(vw-28)/RATIO) : Math.min(availH,(vw-80)/(2*RATIO));
+    H=Math.max(260,Math.floor(ph)); W=Math.floor(H*RATIO);
+    const r=document.documentElement.style;
+    r.setProperty('--pw',W+'px'); r.setProperty('--ph',H+'px'); r.setProperty('--u',(W/100)+'px');
+    document.body.classList.toggle('single',single);
+    if(single){ if(cur===0) side='R'; else if(cur===N) side='L'; }
+    book.style.transition='none'; place(cur,side); book.offsetWidth; book.style.transition='';
+    restAll(); update();
+  }
+  function offsetFor(c,s){
+    if(single) return s==='R'?-W:0;
+    return c===0?-W/2:(c===N?W/2:0);
+  }
+  function place(c,s){
+    book.style.transform='translateX('+offsetFor(c,s)+'px)';
+    let L=0,R=0; if(!single){ if(c===0)L=1; else if(c===N)R=1; }
+    book.style.setProperty('--shL',L); book.style.setProperty('--shR',R);
+  }
+
+  /* ---------- page turn (soft paper fold) ---------- */
+  function startTurn(dir,corner){
+    const li=dir>0?cur:cur-1, l=leaves[li], f=l.children[0], b=l.children[1];
+    const O={x:dir>0?2*W:0,y:corner==='top'?0:H};
+    st={dir,li,l,O,corner,C:{...O},T:{...O},mode:'peek',stay:dir>0?f:b,flap:dir>0?b:f};
+    f.style.visibility=b.style.visibility='visible';
+    st.flap.classList.add('flap');
+    l.style.zIndex=N+5; l.classList.add('turning');
+    fxU.style.display=fxF.style.display='block';
+    render();
+  }
+  function clampC(c){
+    const O=st.O, S1={x:W,y:O.y}, S2={x:W,y:H-O.y}, R2=Math.hypot(W,H);
+    c={x:c.x,y:st.corner==='bottom'?Math.min(c.y,H):Math.max(c.y,0)};
+    let v=sub(c,S1),L=len(v); if(L>W) c=add(S1,mul(v,W/L));
+    v=sub(c,S2); L=len(v); if(L>R2) c=add(S2,mul(v,R2/L));
+    return c;
+  }
+  function render(){
+    const {O,C,dir}=st, v=sub(O,C), L=len(v);
+    const Ps=dir>0?T(W,0):T(0,0), Pf=dir>0?T(0,0):T(W,0);
+    st.stay.style.transform=css(Ps);
+    if(L<0.5){
+      st.stay.style.clipPath=''; st.flap.style.clipPath='polygon(0 0,0 0,0 0)';
+      fxU.style.clipPath=fxF.style.clipPath='polygon(0 0,0 0,0 0)'; return;
+    }
+    const n=mul(v,1/L), M={x:(O.x+C.x)/2,y:(O.y+C.y)/2}, sd=p=>dot(sub(p,M),n);
+    const R=dir>0?[{x:W,y:0},{x:2*W,y:0},{x:2*W,y:H},{x:W,y:H}]:[{x:0,y:0},{x:W,y:0},{x:W,y:H},{x:0,y:H}];
+    const K=clipPoly(R,p=>-sd(p)), F=clipPoly(R,sd);
+    const Ms=aff(-1,0,0,1,2*W,0), d={x:-n.y,y:n.x};
+    const la=2*d.x*d.x-1, lb=2*d.x*d.y, ld=2*d.y*d.y-1;
+    const Rf=aff(la,lb,lb,ld,M.x-(la*M.x+lb*M.y),M.y-(lb*M.x+ld*M.y));
+    st.stay.style.clipPath=poly(K.map(p=>({x:p.x-Ps.e,y:p.y})));
+    st.flap.style.transform=css(mulM(Rf,mulM(Ms,Pf)));
+    st.flap.style.clipPath=poly(F.map(p=>{const q=app(Ms,p);return {x:q.x-Pf.e,y:q.y};}));
+    // light & shadow
+    const prog=Math.min(1,L/(2*W)), s=Math.min(1,L/(W*.12))*Math.min(1,(1-prog)*3.2);
+    const ang=Math.atan2(n.y,n.x)*180/Math.PI, big=4*(W+H), depth=Math.max(6,L/2);
+    fxU.style.clipPath=poly(F);
+    barU.style.width=barU.style.height=big+'px';
+    barU.style.transform='translate('+M.x+'px,'+M.y+'px) rotate('+ang+'deg) translate(0,'+(-big/2)+'px)';
+    const wu=Math.min(depth*.9,W*.5);
+    barU.style.background='linear-gradient(90deg,rgba(0,0,0,'+(.5*s)+') 0px,rgba(0,0,0,'+(.18*s)+') '+(wu*.3)+'px,rgba(0,0,0,0) '+wu+'px)';
+    fxF.style.clipPath=poly(F.map(p=>app(Rf,p)));
+    barF.style.width=barF.style.height=big+'px';
+    barF.style.transform='translate('+M.x+'px,'+M.y+'px) rotate('+(ang+180)+'deg) translate(0,'+(-big/2)+'px)';
+    barF.style.background='linear-gradient(90deg,rgba(0,0,0,'+(.32*s)+') 0px,rgba(0,0,0,'+(.08*s)+') '+(depth*.16)+'px,rgba(255,255,255,'+(.24*s)+') '+(depth*.42)+'px,rgba(255,255,255,0) '+(depth*.8)+'px,rgba(0,0,0,'+(.1*s)+') '+(depth*1.6)+'px)';
+  }
+  function loop(now){
+    raf=0; if(!st) return;
+    if(st.mode==='auto'){
+      const k=Math.min(1,(now-st.t0)/st.dur), e=st.ease(k);
+      const c={x:st.A.x+(st.B.x-st.A.x)*e,y:st.A.y+(st.B.y-st.A.y)*e};
+      const lift=st.lift*Math.sin(Math.PI*e); c.y+=st.corner==='bottom'?-lift:lift;
+      st.C=k>=1?{...st.B}:clampC(c); render();
+      if(k>=1){ st.done(); return; }
+    }else{
+      const k=st.mode==='drag'?0.32:0.2;
+      st.C=clampC({x:st.C.x+(st.T.x-st.C.x)*k,y:st.C.y+(st.T.y-st.C.y)*k}); render();
+      if(st.mode==='peek'&&st.leaving&&len(sub(st.C,st.O))<0.8){ finish(true); return; }
+    }
+    raf=requestAnimationFrame(loop);
+  }
+  const kick=()=>{ if(!raf) raf=requestAnimationFrame(loop); };
+  function autoTo(B,dur,ease,done){
+    Object.assign(st,{mode:'auto',A:{...st.C},B,t0:performance.now(),dur,ease,done,
+      lift:H*0.11*Math.min(1,len(sub(B,st.C))/(2*W))});
+    kick();
+  }
+  function complete(fromDrag){
+    const nc=st.dir>0?cur+1:cur-1, ns=single?(st.dir>0?'L':'R'):'R';
+    const B={x:2*W-st.O.x,y:st.O.y}, dist=len(sub(B,st.C))/(2*W);
+    const dur=fromDrag?Math.max(380,DUR*dist):DUR*Math.max(.6,dist);
+    if(!st.sounded) sound();
+    book.style.transitionDuration=dur+'ms'; place(nc,ns); pauseVideo();
+    autoTo(B,dur,fromDrag?easeOut:easeInOut,()=>{ cur=nc; side=ns; finish(); });
+  }
+  function cancel(){
+    const dist=len(sub(st.O,st.C))/(2*W);
+    book.style.transitionDuration='420ms'; place(cur,side);
+    autoTo({...st.O},Math.max(260,800*dist),easeOut,()=>finish());
+  }
+  function finish(quiet){
+    st=null; if(raf){cancelAnimationFrame(raf);raf=0;}
+    restAll(); book.style.transitionDuration=''; if(!quiet) update(); else videoCheck();
+  }
+  const turning=()=>st&&st.mode==='auto';
+
+  /* ---------- navigation ---------- */
+  const pageNo=()=>2*cur+(side==='R'?1:0);
+  function go(dir,corner){
+    if(turning()) return;
+    hideHint();
+    if(single){
+      const p=pageNo(), np=p+dir; if(np<1||np>P) return;
+      if(Math.floor(np/2)===cur){
+        if(st) finish(true);
+        side=np%2?'R':'L'; book.style.transitionDuration='.6s'; place(cur,side);
+        setTimeout(()=>book.style.transitionDuration='',620); update(); return;
+      }
+    }else if(cur+dir<0||cur+dir>N) return;
+    if(!st||st.dir!==dir){ if(st) finish(true); startTurn(dir,corner||'bottom'); }
+    complete(false);
+  }
+  function goto(p){
+    if(turning()) return;
+    p=Math.max(1,Math.min(P,p));
+    const nc=Math.floor(p/2), ns=p%2?'R':'L';
+    if(single){ const c=pageNo(); if(p===c) return; if(Math.abs(p-c)===1) return go(p>c?1:-1); }
+    else { if(nc===cur) return; if(Math.abs(nc-cur)===1) return go(nc>cur?1:-1); }
+    hideHint(); if(st) finish(true);
+    book.style.opacity=0; sound();
+    setTimeout(()=>{
+      cur=nc; side=ns; book.style.transition='none'; place(cur,side); restAll();
+      book.offsetWidth; book.style.transition=''; book.style.opacity=1; update();
+    },300);
+  }
+
+  /* ---------- UI ---------- */
+  const titles={}; document.querySelectorAll('.face').forEach(f=>titles[+f.dataset.p]=f.dataset.t);
+  function update(){
+    let label,txt,frac;
+    if(single){ const p=pageNo(); label=titles[p]; txt=p+' / '+P; frac=(p-1)/(P-1); }
+    else if(cur===0){ label='Portada'; txt='1 / '+P; frac=0; }
+    else if(cur===N){ label='Contraportada'; txt=P+' / '+P; frac=1; }
+    else { label=titles[2*cur+1]; txt=(2*cur)+'–'+(2*cur+1)+' / '+P; frac=cur/N; }
+    $('count').innerHTML='<b>'+label+'</b>'+txt;
+    $('progress').style.width=(frac*100)+'%';
+    const atStart=single?pageNo()===1:cur===0, atEnd=single?pageNo()===P:cur===N;
+    $('bPrev').disabled=$('bFirst').disabled=atStart;
+    $('bNext').disabled=$('bLast').disabled=atEnd;
+    document.querySelectorAll('.th').forEach(t=>{const p=+t.dataset.p;t.classList.toggle('cur',single?p===pageNo():(p===2*cur||p===2*cur+1));});
+    videoCheck();
+  }
+  $('bPrev').onclick=()=>go(-1); $('bNext').onclick=()=>go(1);
+  $('bFirst').onclick=()=>goto(1); $('bLast').onclick=()=>goto(P);
+  $('bFull').onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); else document.exitFullscreen(); };
+  document.addEventListener('keydown',e=>{
+    if($('drawer').classList.contains('open')){ if(e.key==='Escape') closeDrawer(); return; }
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){ e.preventDefault(); go(1); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); go(-1); }
+    else if(e.key==='Home') goto(1); else if(e.key==='End') goto(P);
+  });
+  document.querySelectorAll('[data-goto]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();goto(+a.dataset.goto);}));
+  let hinted=false; function hideHint(){ if(!hinted){ hinted=true; $('hint').classList.add('hide'); } }
+
+  /* ---------- pointer: hover lift, drag, tap ---------- */
+  const toBook=e=>{const r=book.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
+  let ptr=null;
+  vp.addEventListener('pointerdown',e=>{
+    if(e.button!==0||turning()) return;
+    if(e.target.closest('[data-noflip],a,button')) return;
+    ptr={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId,q:toBook(e)};
+    if(st&&st.mode==='peek'){ st.mode='drag'; st.leaving=false; ptr.drag=true; ptr.fromPeek=true; sound(); st.sounded=true; }
+  });
+  window.addEventListener('pointermove',e=>{
+    if(!ptr){ hover(e); return; }
+    if(e.pointerId!==ptr.id) return;
+    const dx=e.clientX-ptr.x, dy=e.clientY-ptr.y;
+    if(!ptr.drag){
+      if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*0.8) return;
+      const dir=dx<0?1:-1;
+      if(single){
+        const np=pageNo()+dir; if(np<1||np>P){ ptr=null; return; }
+        if(Math.floor(np/2)===cur){ ptr.drag=true; ptr.pan=true; return; }
+      }else if(cur+dir<0||cur+dir>N){ ptr=null; return; }
+      if(st) finish(true);
+      startTurn(dir,ptr.q.y<H/2?'top':'bottom'); st.mode='drag'; st.sounded=true; sound();
+      ptr.drag=true; ptr.grab=ptr.q; hideHint(); pauseVideo();
+    }
+    if(ptr.pan||!st) return;
+    const q=toBook(e);
+    if(ptr.grab){
+      const g=ptr.grab, x = st.dir>0 ? 2*W*q.x/Math.max(g.x,1) : 2*W-2*W*(2*W-q.x)/Math.max(2*W-g.x,1);
+      st.T={x,y:st.O.y+(q.y-g.y)*0.75};
+    }else st.T=q;
+    kick();
+  });
+  function endPtr(e){
+    if(!ptr||e.pointerId!==ptr.id) return;
+    const p=ptr; ptr=null;
+    const dx=e.clientX-p.x, dy=e.clientY-p.y, dt=Math.max(1,performance.now()-p.t);
+    const tap=Math.abs(dx)<8&&Math.abs(dy)<8;
+    if(!p.drag){
+      if(tap){
+        const r=vp.getBoundingClientRect(), x=e.clientX-r.left, corner=p.q.y<H/2?'top':'bottom';
+        go(x>r.width*(single?0.35:0.5)?1:-1,corner);
+      }
+      return;
+    }
+    if(p.pan){ go(dx<0?1:-1); return; }
+    if(!st) return;
+    if(p.fromPeek&&tap){ complete(false); return; }
+    const prog=st.dir>0?(st.O.x-st.C.x)/(2*W):(st.C.x-st.O.x)/(2*W), vel=dx/dt;
+    if(prog>0.28||(Math.abs(vel)>0.35&&Math.sign(-dx)===st.dir&&prog>0.02)) complete(true); else cancel();
+  }
+  window.addEventListener('pointerup',endPtr);
+  window.addEventListener('pointercancel',endPtr);
+
+  function hover(e){
+    if(e.pointerType!=='mouse'||single||$('drawer').classList.contains('open')) return;
+    if(st&&st.mode!=='peek') return;
+    const q=toBook(e), z=W*0.17, cs=[];
+    if(cur<N) cs.push({dir:1,O:{x:2*W,y:0},corner:'top'},{dir:1,O:{x:2*W,y:H},corner:'bottom'});
+    if(cur>0) cs.push({dir:-1,O:{x:0,y:0},corner:'top'},{dir:-1,O:{x:0,y:H},corner:'bottom'});
+    const hit=cs.find(c=>len(sub(q,c.O))<z);
+    if(hit){
+      if(!st||st.dir!==hit.dir||st.corner!==hit.corner){ if(st) finish(true); startTurn(hit.dir,hit.corner); }
+      st.leaving=false;
+      let v=sub(q,st.O); const m=W*0.08;
+      if(len(v)<m) v={x:(hit.dir>0?-1:1)*m*0.8,y:(hit.corner==='bottom'?-1:1)*m*0.6};
+      st.T=add(st.O,v); kick();
+    }else if(st){ st.leaving=true; st.T={...st.O}; kick(); }
+  }
+  document.addEventListener('mouseleave',()=>{ if(st&&st.mode==='peek'){ st.leaving=true; st.T={...st.O}; kick(); } });
+
+  /* ---------- page-turn sound ---------- */
+  let actx=null, soundOn=true;
+  const icoOn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  const icoOff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  $('bSound').innerHTML=icoOn;
+  $('bSound').onclick=()=>{ soundOn=!soundOn; $('bSound').innerHTML=soundOn?icoOn:icoOff; $('bSound').classList.toggle('on',soundOn); };
+  function sound(){
+    if(!soundOn) return;
+    try{
+      actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+      const len=0.55, sr=actx.sampleRate, buf=actx.createBuffer(1,sr*len,sr), d=buf.getChannelData(0);
+      for(let i=0;i<d.length;i++){ const t=i/d.length; d[i]=(Math.random()*2-1)*Math.pow(1-t,1.5)*(0.55+0.45*Math.sin(t*34)); }
+      const src=actx.createBufferSource(); src.buffer=buf;
+      const bp=actx.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=0.7;
+      bp.frequency.setValueAtTime(2400,actx.currentTime); bp.frequency.exponentialRampToValueAtTime(650,actx.currentTime+len);
+      const g=actx.createGain(); g.gain.setValueAtTime(0,actx.currentTime);
+      g.gain.linearRampToValueAtTime(0.14,actx.currentTime+0.08); g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+len);
+      src.connect(bp).connect(g).connect(actx.destination); src.start();
+    }catch(e){}
+  }
+
+  /* ---------- videos ---------- */
+  const icoPlay='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>', icoPause='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+  const icoMute='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>', icoVol='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  const vids=[...document.querySelectorAll('video.mv')].map(v=>{
+    const face=v.closest('.face'), o={v,face,p:+face.dataset.p,userPaused:false,fixed:false};
+    const bp=face.querySelector('.vbtn.play'), bm=face.querySelector('.vbtn.mute');
+    const tap=document.createElement('div'); tap.className='vtap'; tap.setAttribute('data-noflip',''); tap.innerHTML='<span>'+icoPlay+'</span>'; face.appendChild(tap);
+    const tryPlay=()=>{ const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>face.classList.add('paused')); };
+    o.play=tryPlay;
+    tap.onclick=e=>{ e.stopPropagation(); o.userPaused=false; face.classList.remove('paused'); tryPlay(); };
+    bp.onclick=e=>{ e.stopPropagation(); if(v.paused){o.userPaused=false;tryPlay();} else {o.userPaused=true;v.pause();} };
+    bm.onclick=e=>{ e.stopPropagation(); v.muted=!v.muted; bm.innerHTML=v.muted?icoMute:icoVol; if(v.paused){o.userPaused=false;tryPlay();} };
+    v.addEventListener('play',()=>{ bp.innerHTML=icoPause; face.classList.remove('paused'); });
+    v.addEventListener('pause',()=>{ bp.innerHTML=icoPlay; });
+    // respaldo: si el navegador no acepta el video incrustado, se convierte a un archivo temporal (blob)
+    v.addEventListener('error',()=>{
+      if(o.fixed) return; o.fixed=true;
+      try{
+        const s=v.getAttribute('src'), b64=s.slice(s.indexOf(',')+1), bin=atob(b64), arr=new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+        v.src=URL.createObjectURL(new Blob([arr],{type:'video/mp4'})); v.load();
+        if(isVisible(o.p)&&!o.userPaused) tryPlay();
+      }catch(err){}
+    });
+    return o;
+  });
+  function isVisible(p){ return single ? pageNo()===p : (p===2*cur||p===2*cur+1); }
+  function videoCheck(){ vids.forEach(o=>{ if(isVisible(o.p)&&!st){ if(!o.userPaused) o.play(); } else if(!o.v.paused) o.v.pause(); }); }
+  function pauseVideo(){ vids.forEach(o=>{ if(!o.v.paused) o.v.pause(); }); }
+
+  /* ---------- thumbnails ---------- */
+  const thumbs=$('thumbs');
+  document.querySelectorAll('.face').forEach((f,idx)=>{
+    const p=+f.dataset.p, img=f.querySelector('img.full,img.spreadL,img.spreadR');
+    const d=document.createElement('div'); d.className='th'; d.dataset.p=p; d.style.transitionDelay=(idx*25)+'ms';
+    let inner;
+    const fv=f.querySelector('video.mv');
+    if(fv) inner='<div class="im"><img src="'+fv.poster+'" alt=""><span style="position:absolute;right:6px;bottom:6px;font:600 9px/1 Montserrat,sans-serif;letter-spacing:.15em;background:rgba(0,0,0,.6);padding:4px 6px">VIDEO</span></div>';
+    else if(img) inner='<div class="im"><img src="'+img.src+'" alt="" style="object-position:'+(img.classList.contains('spreadL')?'0% 50%':img.classList.contains('spreadR')?'100% 50%':'50% 50%')+'"></div>';
+    else inner='<div class="im txt '+(f.classList.contains('dark')?'':'light')+'">'+titles[p]+'</div>';
+    d.innerHTML=inner+'<small>'+String(p).padStart(2,'0')+' · '+titles[p]+'</small>';
+    d.onclick=()=>{ closeDrawer(); setTimeout(()=>goto(p),250); };
+    thumbs.appendChild(d);
+  });
+  function openDrawer(){ if(st) finish(true); $('drawer').classList.add('open'); $('drawer').setAttribute('aria-hidden','false'); update(); }
+  function closeDrawer(){ $('drawer').classList.remove('open'); $('drawer').setAttribute('aria-hidden','true'); }
+  $('bGrid').onclick=openDrawer; $('bClose').onclick=closeDrawer;
+
+  /* ---------- init ---------- */
+  layout();
+  let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(layout,120); });
+  const ready=()=>$('loader').classList.add('done');
+  if(document.fonts&&document.fonts.ready) Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1800))]).then(()=>{ layout(); setTimeout(ready,250); });
+  else setTimeout(ready,600);
+})();
+
+</script>
+</body>
+</html>
